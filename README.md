@@ -991,6 +991,10 @@ modifier.
 
 If you want to match the whole content, you can use a `RegExp` to do it.
 
+This matcher reads the node's `textContent`, not the text as rendered in a
+browser. For example, `<p>First<br />second</p>` matches `Firstsecond`: the
+`<br />` element does not add whitespace to `textContent`.
+
 #### Examples
 
 ```html
