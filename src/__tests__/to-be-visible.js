@@ -42,6 +42,109 @@ describe('.toBeVisible', () => {
     expect(() => expect(subject).toBeVisible()).toThrowError()
   })
 
+  test.each(['open', 'closed'])(
+    'checks visibility across a shadow root in %s mode',
+    mode => {
+      const {container} = render('<section><div></div></section>')
+      const wrapper = container.querySelector('section')
+      const host = wrapper.querySelector('div')
+      const root = host.attachShadow({mode})
+      const button = document.createElement('button')
+      root.appendChild(button)
+
+      expect(button).toBeVisible()
+
+      host.style.display = 'none'
+      expect(button).not.toBeVisible()
+      host.style.display = ''
+
+      wrapper.hidden = true
+      expect(button).not.toBeVisible()
+      wrapper.hidden = false
+      expect(button).toBeVisible()
+
+      host.remove()
+      expect(button).not.toBeVisible()
+    },
+  )
+
+  test('does not follow a named element on the document', () => {
+    const {container} = render(
+      '<button>Visible</button><form name="host" hidden></form>',
+    )
+    const form = container.querySelector('form')
+
+    // Emulate document named access where the test DOM does not implement it.
+    const needsNamedAccess = document.host !== form
+    if (needsNamedAccess) {
+      Object.defineProperty(document, 'host', {configurable: true, value: form})
+    }
+    try {
+      expect(container.querySelector('button')).toBeVisible()
+    } finally {
+      if (needsNamedAccess) {
+        delete document.host
+      }
+    }
+  })
+
+  test('checks a shadow host in another document', () => {
+    const {container} = render('<iframe></iframe>')
+    const frameDocument = container.querySelector('iframe').contentDocument
+    const host = frameDocument.createElement('div')
+    frameDocument.body.appendChild(host)
+    const root = host.attachShadow({mode: 'open'})
+    const button = frameDocument.createElement('button')
+    root.appendChild(button)
+
+    expect(button).toBeVisible()
+    host.hidden = true
+    expect(button).not.toBeVisible()
+  })
+
+  test.each(['DOCUMENT_FRAGMENT_NODE', 'parentNode'])(
+    'checks a shadow host when a form exposes a named %s control',
+    name => {
+      const {container} = render('<div></div>')
+      const host = container.querySelector('div')
+      const root = host.attachShadow({mode: 'open'})
+      const form = document.createElement('form')
+      const input = document.createElement('input')
+      input.name = name
+      form.appendChild(input)
+      root.appendChild(form)
+
+      // Emulate form named access where the test DOM does not implement it.
+      if (form[name] !== input) {
+        Object.defineProperty(form, name, {value: input})
+      }
+
+      expect(form).toBeVisible()
+      host.hidden = true
+      expect(form).not.toBeVisible()
+    },
+  )
+
+  test('checks a shadow host when an ancestor form exposes getRootNode', () => {
+    const {container} = render('<div></div>')
+    const host = container.querySelector('div')
+    const root = host.attachShadow({mode: 'open'})
+    const form = document.createElement('form')
+    form.innerHTML = '<input name="getRootNode"><button>Visible</button>'
+    root.appendChild(form)
+    const input = form.querySelector('input')
+    const button = form.querySelector('button')
+
+    // Emulate form named access where the test DOM does not implement it.
+    if (form.getRootNode !== input) {
+      Object.defineProperty(form, 'getRootNode', {value: input})
+    }
+
+    expect(button).toBeVisible()
+    host.hidden = true
+    expect(button).not.toBeVisible()
+  })
+
   describe('with a <details /> element', () => {
     let subject
 

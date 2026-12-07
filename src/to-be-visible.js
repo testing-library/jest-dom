@@ -1,5 +1,7 @@
 import {checkHtmlElement} from './utils'
 
+const DOCUMENT_FRAGMENT_NODE = 11
+
 function isStyleVisible(element) {
   const {getComputedStyle} = element.ownerDocument.defaultView
 
@@ -29,11 +31,18 @@ function isAttributeVisible(element, previousElement) {
   return !element.hasAttribute('hidden') && detailsVisibility
 }
 
+function getShadowHost(element) {
+  const {Node} = element.ownerDocument.defaultView
+  const root = Node.prototype.getRootNode.call(element)
+  return root.nodeType === DOCUMENT_FRAGMENT_NODE ? root.host : null
+}
+
 function isElementVisible(element, previousElement) {
+  const parent = element.parentElement ?? getShadowHost(element)
   return (
     isStyleVisible(element) &&
     isAttributeVisible(element, previousElement) &&
-    (!element.parentElement || isElementVisible(element.parentElement, element))
+    (!parent || isElementVisible(parent, element))
   )
 }
 
