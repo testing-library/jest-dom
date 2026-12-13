@@ -60,6 +60,15 @@ describe('.toHaveTextContent', () => {
     })
   })
 
+  test('matches currency text containing non-breaking spaces', () => {
+    const price = '12\u202f345,00\u00a0€'
+    const {container} = render(`<span>${price}</span>`)
+    const element = container.querySelector('span')
+
+    expect(element).toHaveTextContent(price)
+    expect(element).toHaveTextContent(price, {normalizeWhitespace: false})
+  })
+
   test('can handle multiple levels', () => {
     const {container} = render(`<span id="parent"><span>Step 1 
     
