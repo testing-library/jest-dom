@@ -1,9 +1,4 @@
-import escape from 'css.escape'
-import {
-  checkHtmlElement,
-  compareAsSet,
-  getSingleElementValue,
-} from './utils'
+import {checkHtmlElement, compareAsSet, getSingleElementValue} from './utils'
 
 // Returns the combined value of several elements that have the same name
 // e.g. radio buttons or groups of checkboxes
@@ -29,33 +24,28 @@ function getMultiElementValue(elements) {
   }
 }
 
-function getFormValue(container, name) {
-  const elements = [...container.querySelectorAll(`[name="${escape(name)}"]`)]
-  /* istanbul ignore if */
-  if (elements.length === 0) {
-    return undefined // shouldn't happen, but just in case
-  }
-  switch (elements.length) {
-    case 1:
-      return getSingleElementValue(elements[0])
-    default:
-      return getMultiElementValue(elements)
-  }
-}
-
 // Strips the `[]` suffix off a form value name
 function getPureName(name) {
   return /\[\]$/.test(name) ? name.slice(0, -2) : name
 }
 
 function getAllFormValues(container) {
-  const names = Array.from(container.elements).map(element => element.name)
-  return names.reduce(
-    (obj, name) => ({
-      ...obj,
-      [getPureName(name)]: getFormValue(container, name),
-    }),
-    {},
+  // Form ownership can differ from DOM ancestry when a control uses form="...".
+  const groups = new Map()
+  for (const element of Array.from(container.elements)) {
+    if (!element.hasAttribute('name')) continue
+    const {name} = element
+    if (!groups.has(name)) groups.set(name, [])
+    groups.get(name).push(element)
+  }
+
+  return Object.fromEntries(
+    Array.from(groups, ([name, elements]) => [
+      getPureName(name),
+      elements.length === 1
+        ? getSingleElementValue(elements[0])
+        : getMultiElementValue(elements),
+    ]),
   )
 }
 

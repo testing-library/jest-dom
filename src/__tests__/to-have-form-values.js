@@ -123,6 +123,40 @@ describe('.toHaveFormValues', () => {
     })
   })
 
+  it('uses controls associated with the form even when rendered outside it', () => {
+    const {container} = render(`
+      <form id="profile">
+        <input name="name" value="Ada">
+        <input type="checkbox" name="skills[]" value="js" checked>
+      </form>
+      <input name="city" value="London" form="profile">
+      <input type="checkbox" name="skills[]" value="css" form="profile" checked>
+    `)
+
+    expect(container.querySelector('form')).toHaveFormValues({
+      name: 'Ada',
+      city: 'London',
+      skills: ['js', 'css'],
+    })
+  })
+
+  it('excludes descendants assigned to another form', () => {
+    const {container} = render(`
+      <form id="billing">
+        <input name="city" value="London">
+        <input name="city" value="Paris" form="shipping">
+      </form>
+      <form id="shipping"></form>
+    `)
+
+    expect(container.querySelector('#billing')).toHaveFormValues({
+      city: 'London',
+    })
+    expect(container.querySelector('#shipping')).toHaveFormValues({
+      city: 'Paris',
+    })
+  })
+
   it('supports radio-buttons for single selection', () => {
     expect(renderForm({selectSingle: renderRadioButtons})).toHaveFormValues({
       category: 'programming',
