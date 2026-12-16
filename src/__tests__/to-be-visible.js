@@ -115,10 +115,33 @@ describe('.toBeVisible', () => {
       })
     })
 
+    it('treats only the first direct summary as visible when details is closed', () => {
+      const {container} = render(`
+        <details>
+          <div><summary>Nested headline</summary></div>
+          <summary>Legend</summary>
+          <summary><span>Additional content</span></summary>
+        </details>
+      `)
+      const [nestedSummary, legend, additionalSummary] =
+        container.querySelectorAll('summary')
+
+      expect(legend).toBeVisible()
+      expect(nestedSummary).not.toBeVisible()
+      expect(additionalSummary).not.toBeVisible()
+      expect(additionalSummary.querySelector('span')).not.toBeVisible()
+
+      container.querySelector('details').open = true
+      expect(legend).toBeVisible()
+      expect(nestedSummary).toBeVisible()
+      expect(additionalSummary).toBeVisible()
+      expect(additionalSummary.querySelector('span')).toBeVisible()
+    })
+
     describe('when the details is opened but it is hidden', () => {
       beforeEach(() => {
         subject = render(`
-          <details open hidden>
+          <details open hidden style="display: block">
             <summary>Title of visible</summary>
             <div>Visible details</div>
           </details>
