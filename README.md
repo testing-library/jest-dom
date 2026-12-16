@@ -484,6 +484,9 @@ An element is visible if **all** the following conditions are met:
   attribute
 - if `<details />` it has the `open` attribute
 
+Inside a closed `<details>` element, only its first direct `<summary>` and the
+descendants of that summary can be visible.
+
 #### Examples
 
 ```html

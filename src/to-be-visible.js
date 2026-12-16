@@ -14,19 +14,19 @@ function isStyleVisible(element) {
 }
 
 function isAttributeVisible(element, previousElement) {
-  let detailsVisibility
-
-  if (previousElement) {
-    detailsVisibility =
-      element.nodeName === 'DETAILS' && previousElement.nodeName !== 'SUMMARY'
-        ? element.hasAttribute('open')
-        : true
-  } else {
-    detailsVisibility =
-      element.nodeName === 'DETAILS' ? element.hasAttribute('open') : true
+  if (element.hasAttribute('hidden')) {
+    return false
   }
 
-  return !element.hasAttribute('hidden') && detailsVisibility
+  if (element.nodeName !== 'DETAILS' || element.hasAttribute('open')) {
+    return true
+  }
+
+  return (
+    previousElement?.nodeName === 'SUMMARY' &&
+    previousElement ===
+      Array.from(element.children).find(child => child.nodeName === 'SUMMARY')
+  )
 }
 
 function isElementVisible(element, previousElement) {
