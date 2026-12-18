@@ -215,6 +215,26 @@ describe('.toHaveStyle', () => {
       })
     })
 
+    test('does not match a different numeric value', () => {
+      const {queryByTestId} = render(`
+        <span data-testid="color-example" style="font-size: 8px">Hello World</span>
+      `)
+      expect(queryByTestId('color-example')).not.toHaveStyle({
+        fontSize: 1,
+      })
+    })
+
+    test('Fails with an invalid value', () => {
+      const {queryByTestId} = render(`
+        <span data-testid="color-example" style="font-size: 12px">Hello World</span>
+      `)
+      expect(() => {
+        expect(queryByTestId('color-example')).toHaveStyle({
+          fontSize: 'huge',
+        })
+      }).toThrowError(/is not a valid CSS value/)
+    })
+
     test('Fails with an invalid unit', () => {
       const {queryByTestId} = render(`
         <span data-testid="color-example" style="font-size: 12rem">Hello World</span>
