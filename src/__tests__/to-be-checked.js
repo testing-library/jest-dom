@@ -31,6 +31,19 @@ describe('.toBeChecked', () => {
     expect(queryByTestId('aria-checkbox-unchecked')).not.toBeChecked()
   })
 
+  test('recommends the partially checked matcher for a mixed ARIA checkbox', () => {
+    const {queryByTestId} = render(
+      `<div role="checkbox" aria-checked="mixed" data-testid="aria-checkbox-mixed" />`,
+    )
+    const mixedCheckbox = queryByTestId('aria-checkbox-mixed')
+
+    expect(() => expect(mixedCheckbox).toBeChecked()).toThrowError(
+      /aria-checked="mixed".*\.toBePartiallyChecked\(\)/,
+    )
+    expect(mixedCheckbox).not.toBeChecked()
+    expect(mixedCheckbox).toBePartiallyChecked()
+  })
+
   test('handles element with role="radio"', () => {
     const {queryByTestId} = render(`
         <div role="radio" aria-checked="true" data-testid="aria-radio-checked" />

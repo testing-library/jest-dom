@@ -19,6 +19,16 @@ export function toBeChecked(element) {
   }
 
   if (!isValidInput() && !isValidAriaElement()) {
+    if (
+      element.getAttribute('role') === 'checkbox' &&
+      element.getAttribute('aria-checked') === 'mixed'
+    ) {
+      return {
+        pass: false,
+        message: () =>
+          'Received a partially checked checkbox with aria-checked="mixed". Use .toBePartiallyChecked() instead.',
+      }
+    }
     return {
       pass: false,
       message: () =>
