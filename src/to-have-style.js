@@ -7,8 +7,30 @@ function getStyleDeclaration(document, css) {
   // The next block is necessary to normalize colors
   const copy = document.createElement('div')
   Object.keys(css).forEach(property => {
-    copy.style[property] = css[property]
-    styles[property] = copy.style[property]
+    let value = css[property]
+
+    copy.style[property] = value
+
+    // Numbers are only valid on their own for unitless properties, so fall back
+    // to pixels for the rest: `{fontSize: 12}` keeps meaning `12px`.
+    if (copy.style[property] === '' && typeof value === 'number') {
+      value = `${value}px`
+      copy.style[property] = value
+    }
+
+    const normalized = copy.style[property]
+
+    // The CSS engine drops values it cannot parse. Without this check the
+    // expectation would be empty, and an empty value matches every element.
+    if (normalized === '' && value !== '') {
+      throw new Error(
+        `toHaveStyle: ${property}: ${JSON.stringify(
+          value,
+        )} is not a valid CSS value`,
+      )
+    }
+
+    styles[property] = normalized
   })
 
   return styles
@@ -18,6 +40,10 @@ function isSubset(styles, computedStyle) {
   return (
     !!Object.keys(styles).length &&
     Object.entries(styles).every(([prop, value]) => {
+      // An empty expectation must never match, otherwise a value the CSS
+      // engine dropped would silently pass against any element.
+      if (value === '') return false
+
       const isCustomProperty = prop.startsWith('--')
       const spellingVariants = [prop]
       if (!isCustomProperty) spellingVariants.push(prop.toLowerCase())
