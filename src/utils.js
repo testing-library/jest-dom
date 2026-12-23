@@ -232,7 +232,9 @@ function toSentence(
 
 function compareAsSet(val1, val2) {
   if (Array.isArray(val1) && Array.isArray(val2)) {
-    return [...new Set(val1)].every(v => new Set(val2).has(v))
+    const set1 = new Set(val1)
+    const set2 = new Set(val2)
+    return set1.size === set2.size && [...set1].every(v => set2.has(v))
   }
   return val1 === val2
 }
