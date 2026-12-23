@@ -129,6 +129,21 @@ describe('.toHaveFormValues', () => {
     })
   })
 
+  it.each([
+    ['select', renderSelectMultiple],
+    ['checkboxes', renderCheckboxes],
+  ])('requires the same set of selected values (%s)', (_, selectMultiple) => {
+    expect(
+      renderForm({selectMultiple, values: {skills: []}}),
+    ).not.toHaveFormValues({skills: ['javascript', 'ruby-on-rails']})
+    expect(
+      renderForm({selectMultiple, values: {skills: ['javascript']}}),
+    ).not.toHaveFormValues({skills: ['javascript', 'ruby-on-rails']})
+    expect(renderForm({selectMultiple})).not.toHaveFormValues({
+      skills: ['javascript'],
+    })
+  })
+
   it('matches sets of selected values regardless of the order', () => {
     const form = renderForm()
     expect(form).toHaveFormValues({

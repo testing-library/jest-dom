@@ -82,6 +82,27 @@ describe('.toHaveValue', () => {
     expect(queryByTestId('single')).toHaveValue('first')
   })
 
+  test('requires the same set of values for a multiple select element', () => {
+    const {queryByTestId} = render(`
+      <select data-testid="none" multiple>
+        <option value="first">First Value</option>
+        <option value="second">Second Value</option>
+      </select>
+
+      <select data-testid="one" multiple>
+        <option value="first" selected>First Value</option>
+        <option value="second">Second Value</option>
+      </select>
+    `)
+
+    expect(queryByTestId('none')).toHaveValue([])
+    expect(queryByTestId('none')).not.toHaveValue(['first', 'second'])
+
+    expect(queryByTestId('one')).toHaveValue(['first', 'first'])
+    expect(queryByTestId('one')).not.toHaveValue(['second'])
+    expect(queryByTestId('one')).not.toHaveValue(['first', 'second'])
+  })
+
   test('handles value of textarea element', () => {
     const {queryByTestId} = render(`
       <textarea data-testid="textarea">text value</textarea>
