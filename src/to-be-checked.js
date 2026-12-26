@@ -18,7 +18,22 @@ export function toBeChecked(element) {
     )
   }
 
+  const isMixedAriaElement = () => {
+    return (
+      roleSupportsChecked(element.getAttribute('role')) &&
+      element.getAttribute('aria-checked') === 'mixed'
+    )
+  }
+
   if (!isValidInput() && !isValidAriaElement()) {
+    if (isMixedAriaElement()) {
+      return {
+        pass: false,
+        message: () =>
+          `.toBeChecked() cannot be used with an element in a mixed (indeterminate) state (aria-checked="mixed"). Use .toBePartiallyChecked() instead`,
+      }
+    }
+
     return {
       pass: false,
       message: () =>

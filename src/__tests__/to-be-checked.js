@@ -173,6 +173,21 @@ describe('.toBeChecked', () => {
     )
   })
 
+  test('throws a mixed-state-specific error for an element with role="checkbox" and aria-checked="mixed"', () => {
+    const {queryByTestId} = render(
+      `<div role="checkbox" aria-checked="mixed" data-testid="aria-checkbox-mixed" />`,
+    )
+
+    // the error should explain the mixed state, not claim the element is not a
+    // valid checkbox
+    expect(() =>
+      expect(queryByTestId('aria-checkbox-mixed')).toBeChecked(),
+    ).toThrowError(/mixed \(indeterminate\) state.*toBePartiallyChecked/)
+    expect(() =>
+      expect(queryByTestId('aria-checkbox-mixed')).toBeChecked(),
+    ).not.toThrowError(/Use \.toHaveValue\(\) instead/)
+  })
+
   test('throws when element with role="radio" has an invalid aria-checked attribute', () => {
     const {queryByTestId} = render(
       `<div role="radio" aria-checked="something" data-testid="aria-radio-invalid" />`,
