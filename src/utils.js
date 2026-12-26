@@ -201,7 +201,8 @@ function getAccessibleValue(element) {
   if (!rolesSupportingValues.includes(element.getAttribute('role'))) {
     return undefined
   }
-  return Number(element.getAttribute('aria-valuenow'))
+  const value = element.getAttribute('aria-valuenow')
+  return value === null ? undefined : Number(value)
 }
 
 function getSingleElementValue(element) {

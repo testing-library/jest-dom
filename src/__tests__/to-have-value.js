@@ -204,6 +204,19 @@ Received:
 `)
   })
 
+  test('distinguishes an indeterminate progress bar from zero', () => {
+    const {queryByTestId} = render(`
+      <div role="progressbar" data-testid="indeterminate"></div>
+      <div role="progressbar" aria-valuenow="0" data-testid="zero"></div>
+      <div role="progressbar" aria-valuenow="50" data-testid="half"></div>
+    `)
+
+    expect(queryByTestId('indeterminate')).not.toHaveValue(0)
+    expect(queryByTestId('indeterminate')).not.toHaveValue()
+    expect(queryByTestId('zero')).toHaveValue(0)
+    expect(queryByTestId('half')).toHaveValue(50)
+  })
+
   test('handles value of aria-valuenow', () => {
     const valueToCheck = 70
     const {queryByTestId} = render(`
