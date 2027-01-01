@@ -153,6 +153,41 @@ test('it should throw if element is not valid', () => {
   )
 })
 
+test('it should work with range inputs', () => {
+  const {queryByTestId} = render(`
+    <input type="range" min="0" max="100" value="50" data-testid="range" />
+    <input type="range" min="0" max="100" value="50" aria-valuetext="50%" data-testid="range-text" />
+    <input type="range" min="0" max="100" value="50" aria-valuenow="75" data-testid="range-now" />
+    <input type="range" min="0" max="100" value="50" aria-valuenow="75" aria-valuetext="half" data-testid="range-both" />
+  `)
+
+  expect(queryByTestId('range')).toHaveDisplayValue('50')
+  expect(queryByTestId('range')).toHaveDisplayValue(50)
+  expect(queryByTestId('range')).toHaveDisplayValue(/50/)
+  expect(queryByTestId('range')).not.toHaveDisplayValue('50%')
+
+  queryByTestId('range').value = '80'
+  expect(queryByTestId('range')).toHaveDisplayValue('80')
+
+  expect(queryByTestId('range-text')).toHaveDisplayValue('50%')
+  expect(queryByTestId('range-text')).not.toHaveDisplayValue('50')
+
+  queryByTestId('range-text').setAttribute('aria-valuetext', 'halfway')
+  expect(queryByTestId('range-text')).toHaveDisplayValue('halfway')
+
+  expect(queryByTestId('range-now')).toHaveDisplayValue('75')
+  expect(queryByTestId('range-now')).not.toHaveDisplayValue('50')
+
+  queryByTestId('range-now').setAttribute('aria-valuetext', '75%')
+  expect(queryByTestId('range-now')).toHaveDisplayValue('75%')
+
+  queryByTestId('range-now').removeAttribute('aria-valuetext')
+  expect(queryByTestId('range-now')).toHaveDisplayValue('75')
+
+  expect(queryByTestId('range-both')).toHaveDisplayValue('half')
+  expect(queryByTestId('range-both')).not.toHaveDisplayValue('75')
+})
+
 test('it should work with numbers', () => {
   const {queryByTestId} = render(`
     <select data-testid="select">

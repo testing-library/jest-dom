@@ -1068,6 +1068,10 @@ displayed value (the one the end user will see). It accepts `<input>`,
 matched only using [`toBeChecked`](#tobechecked) or
 [`toHaveFormValues`](#tohaveformvalues).
 
+For `<input type="range">` elements, the `aria-valuetext` attribute is used when
+present. If it is absent, `aria-valuenow` is used, falling back to the input's
+`value`.
+
 #### Examples
 
 ```html
