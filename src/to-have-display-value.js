@@ -49,11 +49,25 @@ export function toHaveDisplayValue(htmlElement, expectedValue) {
 }
 
 function getValues(tagName, htmlElement) {
-  return tagName === 'select'
-    ? Array.from(htmlElement)
-        .filter(option => option.selected)
-        .map(option => option.textContent)
-    : [htmlElement.value]
+  if (tagName === 'select') {
+    return Array.from(htmlElement)
+      .filter(option => option.selected)
+      .map(option => option.textContent)
+  }
+
+  if (tagName === 'input' && htmlElement.type === 'range') {
+    return [getRangeInputValue(htmlElement)]
+  }
+
+  return [htmlElement.value]
+}
+
+function getRangeInputValue(inputElement) {
+  return (
+    inputElement.getAttribute('aria-valuetext') ||
+    inputElement.getAttribute('aria-valuenow') ||
+    inputElement.value
+  )
 }
 
 function getExpectedValues(expectedValue) {
